@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edoné - Menù Digitale</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        gold: {
+                            50: '#fbf8eb',
+                            100: '#f5eecc',
+                            200: '#ebd999',
+                            300: '#dec05f',
+                            400: '#d1a533',
+                            500: '#b88a24',
+                            600: '#966c1b',
+                            700: '#745017',
+                            800: '#5c3f16',
+                            900: '#4c3315',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        .theme-restaurant {
+            --bg-gradient: radial-gradient(circle at top, #0b1528 0%, #030712 100%);
+            --accent-color: #dec05f;
+            --accent-glow: rgba(222, 192, 95, 0.15);
+            --card-bg: rgba(17, 24, 39, 0.65);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --card-hover-border: rgba(222, 192, 95, 0.35);
+        }
+        .theme-lounge {
+            --bg-gradient: radial-gradient(circle at top, #1a0b2e 0%, #05020a 100%);
+            --accent-color: #a855f7;
+            --accent-glow: rgba(168, 85, 247, 0.15);
+            --card-bg: rgba(24, 12, 38, 0.65);
+            --card-border: rgba(255, 255, 255, 0.05);
+            --card-hover-border: rgba(168, 85, 247, 0.4);
+        }
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            transition: all 0.3s ease;
+        }
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--card-border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            border-color: var(--accent-hover-border);
+            box-shadow: 0 12px 30px -10px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-color);
+        }
+    </style>
+</head>
+<body class="theme-restaurant bg-gray-950 text-gray-100 font-sans min-h-screen flex flex-col selection:bg-gold-400 selection:text-gray-950" style="background-image: var(--bg-gradient); background-attachment: fixed;">
+
+    <!-- TOP BAR / LOGO -->
+    <header class="sticky top-0 z-40 glass-panel shadow-md border-b">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-col items-center justify-between gap-3 sm:flex-row">
+            <div class="text-center sm:text-left">
+                <h1 class="font-serif text-2xl font-bold tracking-widest text-white">EDONÉ</h1>
+                <p class="text-[9px] tracking-[0.3em] text-gray-400 uppercase font-light">Restaurant & Lounge Bar</p>
+            </div>
+            
+            <!-- MAIN SWITCH (RESTAURANT vs LOUNGE) -->
+            <div class="flex bg-black/40 p-1 rounded-xl border border-white/5 w-64 max-w-full">
+                <button onclick="setTheme('restaurant')" id="btn-theme-restaurant" class="flex-1 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg transition-all duration-300 flex items-center justify-center gap-1.5 bg-gold-400 text-gray-950">
+                    <i data-lucide="utensils-crossed" class="w-3.5 h-3.5"></i> Ristorante
+                </button>
+                <button onclick="setTheme('lounge')" id="btn-theme-lounge" class="flex-1 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg transition-all duration-300 flex items-center justify-center gap-1.5 text-gray-400 hover:text-white">
+                    <i data-lucide="glass-water" class="w-3.5 h-3.5"></i> Lounge Bar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- SEARCH & CONTATTI BAR -->
+    <section class="max-w-4xl w-full mx-auto px-4 pt-6 z-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+            <!-- Search bar -->
+            <div class="relative md:col-span-2">
+                <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                <input type="text" id="search-bar" oninput="searchMenu()" placeholder="Cerca un piatto, cocktail o ingrediente..." class="w-full bg-black/30 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold-400 transition-colors">
+            </div>
+            <!-- Info quick buttons -->
+            <div class="flex gap-2 justify-end">
+                <a href="tel:+393284227891" class="flex-1 py-3 bg-black/20 hover:bg-black/40 border border-white/5 rounded-xl text-center text-xs font-medium flex items-center justify-center gap-2 transition">
+                    <i data-lucide="phone" class="w-4 h-4 text-gray-400"></i> Chiama
+                </a>
+                <button onclick="openMapModal()" class="flex-1 py-3 bg-black/20 hover:bg-black/40 border border-white/5 rounded-xl text-center text-xs font-medium flex items-center justify-center gap-2 transition">
+                    <i data-lucide="map" class="w-4 h-4 text-gray-400"></i> Mappa
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATEGORY SLIDER (HORIZONTAL SCROLL) -->
+    <section class="max-w-4xl w-full mx-auto px-4 pt-6 z-10">
+        <div id="category-slider" class="flex gap-2 overflow-x-auto pb-2 custom-scrollbar snap-x scroll-smooth">
+            <!-- Le categorie verranno popolate dinamicamente tramite JS -->
+        </div>
+    </section>
+
+    <!-- MENU PRODUCTS GRID -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 z-10">
+        <div id="no-results" class="hidden text-center py-12 space-y-3">
+            <i data-lucide="info" class="w-12 h-12 text-gray-500 mx-auto"></i>
+            <p class="text-gray-400 text-sm">Nessun elemento trovato con questa ricerca.</p>
+        </div>
+        <div id="products-container" class="grid gap-6 md:grid-cols-2">
+            <!-- I prodotti vengono visualizzati dinamicamente via JS -->
+        </div>
+    </main>
+
+    <!-- FLOATING ALLERGEN BUTTON -->
+    <div class="fixed bottom-6 right-6 z-40">
+        <button onclick="openAllergenModal()" class="bg-gray-900/90 text-gray-300 hover:text-white p-3.5 rounded-full shadow-2xl border border-white/10 hover:border-gold-400 transition-all flex items-center justify-center group">
+            <i data-lucide="shield-alert" class="w-6 h-6"></i>
+            <span class="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 ease-out whitespace-nowrap text-xs font-medium group-hover:pl-2">Info Allergeni</span>
+        </button>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="mt-auto py-8 text-center text-xs text-gray-500 border-t border-white/5 bg-black/20">
+        <div class="max-w-4xl mx-auto px-4 space-y-2">
+            <p class="font-serif text-sm tracking-widest text-gray-400">EDONÉ</p>
+            <p class="font-light">Piazza Fiume, Schiavonea, Corigliano-Rossano (CS)</p>
+            <p class="text-[10px] text-gray-600 pt-2">&copy; 2026 Edoné. Menù digitale interattivo QR-Code.</p>
+        </div>
+    </footer>
+
+    <!-- MODALE GOOGLE MAPS -->
+    <div id="map-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-opacity duration-300">
+        <div class="glass-panel max-w-2xl w-full rounded-2xl overflow-hidden shadow-2xl relative">
+            <div class="px-6 py-4 flex items-center justify-between border-b border-white/10">
+                <span class="font-serif text-lg font-semibold text-white flex items-center gap-2">
+                    <i data-lucide="map-pin" class="w-5 h-5 text-gold-300"></i> Posizione Edoné
+                </span>
+                <button onclick="closeMapModal()" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="h-96 w-full">
+                <iframe 
+                    class="w-full h-full border-0" 
+                    src="https://maps.google.com/maps?q=Corigliano-Rossano%20area%20urbana%20Schiavonea%20Piazza%20Fiume&t=&z=16&ie=UTF8&iwloc=&output=embed" 
+                    allowfullscreen="" 
+                    loading="lazy">
+                </iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE ALLERGENI -->
+    <div id="allergen-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-opacity duration-300">
+        <div class="glass-panel max-w-lg w-full rounded-2xl overflow-hidden shadow-2xl relative">
+            <div class="px-6 py-4 flex items-center justify-between border-b border-white/10">
+                <span class="font-serif text-lg font-semibold text-white flex items-center gap-2">
+                    <i data-lucide="info" class="w-5 h-5 text-gold-300"></i> Informazioni Allergeni
+                </span>
+                <button onclick="closeAllergenModal()" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 text-xs md:text-sm text-gray-300 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                <p class="leading-relaxed">
+                    Si avvisa la gentile clientela che gli alimenti e le bevande preparate e somministrate in questo esercizio possono contenere ingredienti considerati allergeni ai sensi del Regolamento UE n. 1169/2011.
+                </p>
+                <div class="grid grid-cols-2 gap-3 text-xs pt-2">
+                    <div class="flex items-center gap-2 border border-white/5 bg-white/5 p-2 rounded-lg"><span class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span> Glutine</div>
+                    <div class="flex items-center gap-2 border border-white/5 bg-white/5 p-2 rounded-lg"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Crostacei</div>
+                    <div class="flex items-center gap-2 border border-white/5 bg-white/5 p-2 rounded-lg"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Lattosio / Latte</div>
+                    <div class="flex items-center gap-2 border border-white/5 bg-white/5 p-2 rounded-lg"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Pesce</div>
+                    <div class="flex items-center gap-2 border border-white/5 bg-white/5 p-2 rounded-lg"><span class="w-2.5 h-2.5 rounded-full bg-green-500"></span> Uova</div>
+                    <div class="flex items-center gap-2 border border-white/5 bg-white/5 p-2 rounded-lg"><span class="w-2.5 h-2.5 rounded-full bg-amber-700"></span> Frutta a Guscio</div>
+                    <div class="flex items-center gap-2 border border-white/5 bg-white/5 p-2 rounded-lg"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Sesamo</div>
+                    <div class="flex items-center gap-2 border border-white/5 bg-white/5 p-2 rounded-lg"><span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span> Molluschi</div>
+                </div>
+                <p class="text-[10px] text-gray-500 italic pt-2">
+                    In caso di allergie o intolleranze alimentari gravi, si prega di informare il personale di sala al momento dell'ordinazione.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE DETTAGLIO PRODOTTO -->
+    <div id="product-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md transition-opacity duration-300">
+        <div class="glass-panel max-w-lg w-full rounded-2xl overflow-hidden shadow-2xl relative border flex flex-col max-h-[90vh]">
+            <!-- Header con tasto chiudi -->
+            <div class="px-6 py-4 flex items-center justify-between border-b border-white/10 shrink-0">
+                <span class="font-serif text-lg font-semibold text-white tracking-wide uppercase" id="pmodal-header-title">Dettaglio Prodotto</span>
+                <button onclick="closeProductModal()" class="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <!-- Contenuto scrollabile -->
+            <div class="overflow-y-auto custom-scrollbar flex-grow">
+                <!-- Immagine di copertina -->
+                <div id="pmodal-img-container" class="relative w-full h-64 bg-gray-900 flex items-center justify-center border-b border-white/5">
+                    <img id="pmodal-img" src="" alt="" class="w-full h-full object-cover">
+                    <div id="pmodal-img-placeholder" class="hidden flex-col items-center gap-2 text-gray-500">
+                        <i data-lucide="glass-water" class="w-12 h-12"></i>
+                        <span class="text-xs">Edoné Lounge Bar</span>
+                    </div>
+                </div>
+                <!-- Dettagli testo -->
+                <div class="p-6 space-y-4">
+                    <div class="flex justify-between items-start gap-4">
+                        <h2 class="font-serif text-xl font-bold text-white tracking-wide leading-tight" id="pmodal-title">Nome Prodotto</h2>
+                        <span class="text-sm font-bold px-3 py-1 rounded bg-gold-400 text-gray-950 whitespace-nowrap" id="pmodal-price">€ 0,00</span>
+                    </div>
+                    
+                    <div class="border-t border-white/5 pt-4">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Descrizione</h4>
+                        <p class="text-sm text-gray-300 font-light leading-relaxed" id="pmodal-description">Descrizione dettagliata...</p>
+                    </div>
+
+                    <div class="border-t border-white/5 pt-4" id="pmodal-allergens-section">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Allergeni Presenti</h4>
+                        <div class="flex flex-wrap gap-2" id="pmodal-allergens-list">
+                            <!-- Popolato via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Bottone in fondo -->
+            <div class="p-4 border-t border-white/10 shrink-0 bg-black/20 text-center">
+                <button onclick="closeProductModal()" class="w-full py-3 bg-white/5 border border-white/10 hover:bg-white/10 text-white font-medium rounded-xl transition text-sm">
+                    Torna al Menù
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATI E LOGICA WEB APP -->
+    <script>
+        // DATI DEL MENÙ (ESTRATTI DAL PDF E CONFIGURATI PER RENDERING DINAMICO)
+        const menuData = {
+            restaurant: {
+                categories: [
+                    { id: 'antipasti', name: 'Antipasti' },
+                    { id: 'primi', name: 'Primi Piatti' },
+                    { id: 'secondi', name: 'Secondi' },
+                    { id: 'contorni', name: 'Contorni' },
+                    { id: 'dolci', name: 'Dolci' }
+                ],
+                items: [
+                    // Antipasti
+                    {
+                        id: 'r1',
+                        category: 'antipasti',
+                        title: 'Antipasto Edonè',
+                        price: '15.00',
+                        description: 'Polpette di pesce, mazzancolle in pasta filo su letto di rucola e lime, cubotto di tonno al sesamo fritto su riduzione di pachino giallo, cocktail di gamberi rivisitato in salsa mojito, insalatina di seppie, carpaccio di pesce spada, insalatina di polipo e patate.',
+                        image: '7d49c0de-5233-4fae-ad2d-c754ad27124d.jpg',
+                        allergens: ['Pesce', 'Crostacei', 'Molluschi', 'Glutine']
+                    },
+                    // Primi
+                    {
+                        id: 'r2',
+                        category: 'primi',
+                        title: 'Scialatielli con Alici',
+                        price: '13.00',
+                        description: 'Pasta fresca artigianale campana, alici del golfo, pinoli tostati, finocchietto selvatico fresco e mollica saltata.',
+                        image: 'scialatelli con alici.jpg',
+                        allergens: ['Pesce', 'Glutine']
+                    },
+                    {
+                        id: 'r3',
+                        category: 'primi',
+                        title: 'Rettangoli all\'Astice',
+                        price: '13.00',
+                        description: 'Rettangoli di pasta ripieni all\'astice serviti con grattugiata di bottarga di muggine e scorza di lime.',
+                        image: 'rettangoli all\'astice.jpg',
+                        allergens: ['Crostacei', 'Glutine', 'Pesce']
+                    },
+                    {
+                        id: 'r4',
+                        category: 'primi',
+                        title: 'Medaglioni Ripieni',
+                        price: '13.00',
+                        description: 'Medaglioni di pasta fresca ripieni ai gamberi e pistacchi freschi, conditi con una classica salsa alla marinara e basilico.',
+                        image: 'Gemini_Generated_Image_7nq66a7nq66a7nq6.png',
+                        allergens: ['Crostacei', 'Frutta a guscio', 'Glutine', 'Lattosio']
+                    },
+                    {
+                        id: 'r5',
+                        category: 'primi',
+                        title: 'Pacchero con Pesce Spada e Melanzane',
+                        price: '15.00',
+                        description: 'Pasta pacchero artigianale condita con melanzane fritte, cubetti di pesce spada fresco e tarallo napoletano sbriciolato.',
+                        image: 'pacchetto con pesce spada e melanzane.png',
+                        allergens: ['Pesce', 'Glutine']
+                    },
+                    {
+                        id: 'r6',
+                        category: 'primi',
+                        title: 'Paccheri con Gambero Rosso di Schiavonea',
+                        price: '16.00',
+                        description: 'Paccheri di Gragnano saltati con prelibati gamberi rossi freschi di Schiavonea e crema di crostacei.',
+                        image: 'pacchero con gambero.jpg',
+                        allergens: ['Crostacei', 'Glutine']
+                    },
+                    {
+                        id: 'r7',
+                        category: 'primi',
+                        title: 'Foglie d\'Ulivo al Pomodoro',
+                        price: '8.00',
+                        description: 'Pasta fresca pugliese a forma di foglia d\'ulivo con salsa di pomodoro biologica fresca e basilico.',
+                        image: 'foglie_ulivo_pomodoro.jpg',
+                        allergens: ['Glutine']
+                    },
+                    // Secondi
+                    {
+                        id: 'r8',
+                        category: 'secondi',
+                        title: 'Tataki di Tonno',
+                        price: '16.00',
+                        description: 'Trancio di tonno pinna gialla scottato al sesamo nero su letto fresco di rucola e pomodorini ciliegini.',
+                        image: 'tataki_di_tonno.jpg',
+                        allergens: ['Pesce', 'Sesamo']
+                    },
+                    {
+                        id: 'r9',
+                        category: 'secondi',
+                        title: 'Pesce Spada e Gamberoni Grigliati',
+                        price: '16.00',
+                        description: 'Trancio di pesce spada del mediterraneo e gamberoni argentini alla griglia, serviti con salsa salmoriglio (olio, limone, origano).',
+                        image: 'pesce_spada_e_gamberoni.jpg',
+                        allergens: ['Pesce', 'Crostacei']
+                    },
+                    {
+                        id: 'r10',
+                        category: 'secondi',
+                        title: 'Frittura di Calamari e Gamberi',
+                        price: '14.00',
+                        description: 'Calamari e gamberetti infarinati e fritti, croccanti, serviti con salsa Mojito speciale per immersione.',
+                        image: 'frittura_calamari_gamberi.jpg',
+                        allergens: ['Molluschi', 'Crostacei', 'Glutine']
+                    },
+                    {
+                        id: 'r11',
+                        category: 'secondi',
+                        title: 'Tagliata di Manzo',
+                        price: '18.00',
+                        description: 'Tagliata di Entrecôte di Angus Irlandese grigliata, servita su letto di rucola selvatica, scaglie di Parmigiano Reggiano e glassatura di aceto balsamico di Modena IGP.',
+                        image: 'tagliata_di_manzo.jpg',
+                        allergens: ['Lattosio']
+                    },
+                    {
+                        id: 'r12',
+                        category: 'secondi',
+                        title: 'Tacos con Tonno e Guacamole',
+                        price: '3.50',
+                        description: 'Tacos croccanti di mais ripieni di tartare di tonno fresco marinato al lime e crema guacamole delicata.',
+                        image: 'tacos_tonno_guacamole.jpg',
+                        allergens: ['Pesce']
+                    },
+                    {
+                        id: 'r13',
+                        category: 'secondi',
+                        title: 'Cotoletta e Patatine',
+                        price: '10.00',
+                        description: 'Cotoletta di pollo croccante panata servita con patatine fritte dorate.',
+                        image: 'cotoletta_e_patatine.jpg',
+                        allergens: ['Glutine', 'Uova']
+                    },
+                    // Contorni
+                    {
+                        id: 'r14',
+                        category: 'contorni',
+                        title: 'Patatine Fritte',
+                        price: '4.00',
+                        description: 'Patatine fritte dorate e croccanti servite con salse a scelta.',
+                        image: 'patatine_fritte.jpg',
+                        allergens: []
+                    },
+                    {
+                        id: 'r15',
+                        category: 'contorni',
+                        title: 'Insalata Mista',
+                        price: '4.00',
+                        description: 'Lattuga fresca, rucola, radicchio e pomodorini conditi con olio extravergine d\'oliva.',
+                        image: 'insalata_mista.jpg',
+                        allergens: []
+                    },
+                    // Dolci
+                    {
+                        id: 'r16',
+                        category: 'dolci',
+                        title: 'Quadrotto ai Frutti di Bosco',
+                        price: '4.00',
+                        description: 'Semifreddo a forma di quadrotto su base biscottata con gelée ai frutti di bosco e frutti freschi.',
+                        image: 'quadrotto_frutti_bosco.jpg',
+                        allergens: ['Lattosio', 'Glutine']
+                    },
+                    {
+                        id: 'r17',
+                        category: 'dolci',
+                        title: 'Tartufo Nero',
+                        price: '4.00',
+                        description: 'Classico gelato al tartufo nero di Pizzo Calabro con cuore fondente al cioccolato.',
+                        image: 'tartufo_nero.jpg',
+                        allergens: ['Lattosio', 'Uova']
+                    }
+                ]
+            },
+            lounge: {
+                categories: [
+                    { id: 'pre-dinner', name: 'Pre-Post Dinner' },
+                    { id: 'long-drink', name: 'Long Drink' },
+                    { id: 'sour', name: 'Cocktail Sour' },
+                    { id: 'martini', name: 'Coppa Martini' },
+                    { id: 'mojito', name: 'Pestati / Mojiti' },
+                    { id: 'tiki', name: 'Tiki' },
+                    { id: 'spirit', name: 'Gin & Vodka' },
+                    { id: 'liquor', name: 'Whisky, Rum & Amari' },
+                    { id: 'bubble', name: 'Bollicine & Vini' },
+                    { id: 'analcolici', name: 'Analcolici' },
+                    { id: 'stuzzicheria', name: 'Stuzzicheria' }
+                ],
+                items: [
+                    // Pre-Dinner
+                    {
+                        id: 'l1',
+                        category: 'pre-dinner',
+                        title: 'Negroni Affumicato',
+                        price: '5.00',
+                        description: 'Un intrigante twist sul classico Negroni. L\'intensità del gin e la dolcezza aromatica del vermouth rosso si fondono con le note amaricanti del Campari, arricchite da una sofisticata affumicatura a freddo con legno di melo che sprigiona note calde e avvolgenti a ogni sorso. Perfetto per gli amanti dei sapori decisi e complessi.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l2',
+                        category: 'pre-dinner',
+                        title: 'Spritz al Piretto',
+                        price: '5.00',
+                        description: 'L\'aperitivo calabrese per eccellenza. Un incontro frizzante e agrumato tra il Prosecco DOC, la freschezza selvatica del Piretto (il raro limone selvatico della nostra terra) e un tocco di soda. Un drink vivace, leggermente acidulo e incredibilmente dissetante.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l3',
+                        category: 'pre-dinner',
+                        title: 'Spritz Calabria',
+                        price: '5.00',
+                        description: 'Il calore del sole calabrese in un calice. La dolcezza aromatica del liquore al mandarino locale si sposa con la vivacità del Prosecco, il tutto rinfrescato dalle note uniche ed esotiche della soda al bergamotto. Un\'esplosione di profumi mediterranei.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l4',
+                        category: 'pre-dinner',
+                        title: 'Spritz al Bergamotto',
+                        price: '5.00',
+                        description: 'Un\'esperienza sensoriale unica e raffinata. Il protagonista è il bergamotto, l\'oro verde della Calabria, sotto forma di liquore artigianale, unito al Prosecco DOC e alla soda. Un aperitivo fresco, profumato e dal retrogusto nobilmente amarognolo.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l5',
+                        category: 'pre-dinner',
+                        title: 'Spritz / Hugo',
+                        price: '5.00',
+                        description: 'Il cocktail dell\'estate: fresco, floreale e leggero. Note dolci di liquore ai fiori di sambuco si fondono con la frizzantezza del Prosecco e la freschezza aromatica delle foglie di menta fresca e soda. Ideale per iniziare la serata con leggerezza.',
+                        image: '',
+                        allergens: []
+                    },
+                    // Long Drinks
+                    {
+                        id: 'l6',
+                        category: 'long-drink',
+                        title: 'Basil Smash / Basil Vodka Smash',
+                        price: '5.00',
+                        description: 'Un capolavoro di freschezza botanica. Gin (o Vodka) premium pestato con foglie freschissime di basilico e succo di lime fresco. Il risultato è un drink dal colore verde smeraldo brillante, con un profumo erbaceo irresistibile e un gusto bilanciato e rinfrescante.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l7',
+                        category: 'long-drink',
+                        title: 'Gin Fizz',
+                        price: '6.00',
+                        description: 'Un classico intramontabile che esalta le note botaniche del gin. Limone fresco spremuto al momento, zucchero liquido e top di soda frizzante creano una texture spumosa e un gusto agrumato, pulito ed energizzante.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l8',
+                        category: 'long-drink',
+                        title: 'Moscow / London / Kentucky Mule',
+                        price: '5.00',
+                        description: 'Servito nella tradizionale tazza di rame per mantenere una freschezza glaciale. Scegli la tua base tra Vodka, Gin o Whisky, miscelata con succo di lime fresco, zenzero fresco pestato a mano e una finitura speziata di Ginger Beer che dona un finale piacevolmente piccante.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l9',
+                        category: 'long-drink',
+                        title: 'Paloma',
+                        price: '6.00',
+                        description: 'Il cocktail messicano più amato, perfetto per una serata estiva. Tequila Blanco di alta qualità combinata con succo di lime fresco e completata con una tonica al pompelmo rosa dal gusto agrumato, amaro e rinfrescante, con un pizzico di sale sul bordo del bicchiere.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l10',
+                        category: 'long-drink',
+                        title: 'Long Island / Texas Ice Tea',
+                        price: '5.00',
+                        description: 'Per chi cerca un drink deciso e ad alta gradazione. Una combinazione magistrale di prima qualità: cinque distillati trasparenti (Vodka, Rum bianco, Gin, Triple Sec e Tequila) bilanciati dal nostro Sweet & Sour e completati da un top di Coca-Cola. Intenso, aromatico e sorprendente.',
+                        image: '',
+                        allergens: []
+                    },
+                    // Sours
+                    {
+                        id: 'l11',
+                        category: 'sour',
+                        title: 'Amaretto Sour',
+                        price: '5.00',
+                        description: 'Un perfetto equilibrio tra dolce e agro. Il gusto vellutato e di mandorla del liquore Amaretto Disaronno si unisce alla freschezza citrica del nostro Sweet & Sour fatto in casa. Un drink morbido, aromatico e incredibilmente piacevole al palato.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l12',
+                        category: 'sour',
+                        title: 'Anguria / Mango / Pesca Sour',
+                        price: '5.00',
+                        description: 'La frutta estiva incontra la freschezza del sour. Vodka premium miscelata con sciroppo concentrato di frutta fresca a scelta (anguria succosa, mango esotico o pesca vellutata) e Sweet & Sour. Fruttato, fresco e colorato.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l13',
+                        category: 'sour',
+                        title: 'Litchi Passion Sour',
+                        price: '6.00',
+                        description: 'Un viaggio esotico nel bicchiere. La dolcezza floreale e delicata del liquore al Litchi si fonde con le note aspre e tropicali della maracuja (Passoa), bilanciate dalla freschezza del nostro Sweet & Sour.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l14',
+                        category: 'sour',
+                        title: 'Iovem Sour',
+                        price: '6.00',
+                        description: 'Il cocktail del futuro. Il nettare viola Iovem, infuso con miele, zenzero e uva, si unisce al succo di limone fresco per creare un drink dal colore viola magnetico, dal gusto speziato, caldo e straordinariamente rinfrescante.',
+                        image: '',
+                        allergens: []
+                    },
+                    // Coppa Martini
+                    {
+                        id: 'l15',
+                        category: 'martini',
+                        title: 'Cosmopolitan / Daiquiri',
+                        price: '5.00',
+                        description: 'Eleganza in coppa. Il Cosmopolitan unisce la freschezza della Vodka, il Triple Sec e il succo di mirtillo rosso. Il Daiquiri esalta la purezza del Rum bianco con succo di lime e zucchero. Due icone di stile.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l16',
+                        category: 'martini',
+                        title: 'Espresso Martini',
+                        price: '7.00',
+                        description: 'Il connubio perfetto tra energia e relax. Vodka premium, liquore al caffè Kahlua e un vero caffè espresso appena estratto, shakerati vigorosamente per creare una schiuma densa e vellutata. Intenso, tostato ed estremamente raffinato.',
+                        image: '',
+                        allergens: []
+                    },
+                    // Pestati
+                    {
+                        id: 'l17',
+                        category: 'mojito',
+                        title: 'Mojito Classico',
+                        price: '6.00',
+                        description: 'Il re dei pestati. Foglie di menta fresca coltivate localmente e lime a pezzi vengono pestati delicatamente con zucchero di canna, prima di accogliere Rum bianco di qualità e un tocco di soda. Rinfrescante, estivo e leggendario.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l18',
+                        category: 'mojito',
+                        title: 'Mojito Speciali alla Frutta',
+                        price: '6.00',
+                        description: 'Una reinterpretazione esotica del classico Mojito. Scegli il tuo gusto preferito tra fragola, pesca, cocco, melone, melograno, anguria, frutti di bosco o mango. Un\'esplosione di dolcezza e freschezza fruttata.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l19',
+                        category: 'mojito',
+                        title: 'Mojito Piretto e Bergamotto',
+                        price: '6.00',
+                        description: 'La nostra firma. Menta, zucchero di canna, Rum bianco e liquore al Piretto calabrese, completati con soda al bergamotto. Agrumato, erbaceo e profondamente legato alla nostra terra.',
+                        image: '',
+                        allergens: []
+                    },
+                    // Tiki
+                    {
+                        id: 'l20',
+                        category: 'tiki',
+                        title: 'Tiki Zombie',
+                        price: '7.00',
+                        description: 'Una leggenda polinesiana servita in un tipico bicchiere Tiki. Un blend potente di Rum bianco e Rum scuro invecchiato, Triple Sec, Passoa tropicale, succo di lime e granatina, completato da gocce di Angostura. Esotico, fruttato e molto intenso.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l21',
+                        category: 'tiki',
+                        title: 'Tiki Mai Tai',
+                        price: '7.00',
+                        description: 'Il drink polinesiano più celebre. Rum bianco e scuro di alta qualità si incontrano con il Triple Sec e una profumata sciroppo d\'orzata di mandorle. Un gusto morbido, dolce e tropicale.',
+                        image: '',
+                        allergens: ['Frutta a guscio']
+                    },
+                    {
+                        id: 'l22',
+                        category: 'tiki',
+                        title: 'Tiki Calabro',
+                        price: '7.00',
+                        description: 'Il nostro omaggio ai tropici del Sud. Rum bianco, Rum scuro, Triple Sec e liquore al mandarino calabrese si fondono in un mix esotico e agrumato che profuma di vacanze e mare.',
+                        image: '',
+                        allergens: []
+                    },
+                    // Gin & Vodka
+                    {
+                        id: 'l23',
+                        category: 'spirit',
+                        title: 'Selezione GIN Tonic / Lemon',
+                        price: '7.00 - 13.00',
+                        description: 'Disponibili Gin Premium: Malfy Gin (€8), Elephant (€10), Hendrick\'s (€8), Portofino (€11), Gin Mare (€8), Bombay (€7), Tanqueray (€7), Amuerte White/Black/Red (€13). Serviti con Tonica o Lemon. Perfetti per creare il tuo drink personalizzato.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l24',
+                        category: 'spirit',
+                        title: 'Selezione VODKA Tonic / Lemon',
+                        price: '7.00 - 9.00',
+                        description: 'Vodka premium a scelta: Belvedere (€7), Grey Goose (€7), Beluga (€8), Purity (€9). Servite con Lemon o Tonica premium per esaltarne la purezza glaciale.',
+                        image: '',
+                        allergens: []
+                    },
+                    // Whisky Rum Amari
+                    {
+                        id: 'l25',
+                        category: 'liquor',
+                        title: 'Whisky & Rum Selezione',
+                        price: '5.00 - 16.00',
+                        description: 'I migliori distillati da meditazione. Whisky: Jack Daniel\'s (€5), Talisker (€8), Oban (€10), Lagavulin (€10). Rum: Diplomatico (€7), Don Papa (€7), Zacapa 23 (€10), Zacapa XO (€16).',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l26',
+                        category: 'liquor',
+                        title: 'Amari del Territorio',
+                        price: '3.00 - 5.00',
+                        description: 'La tradizione digestiva locale. Amaro del Capo (€3), Amaro Silano (€3), Kaciuto (€3), Amaro Montenegro (€3.5), Amaro Jefferson (€5). Un trionfo di erbe aromatiche del Sud.',
+                        image: '',
+                        allergens: []
+                    },
+                    // Bollicine
+                    {
+                        id: 'l27',
+                        category: 'bubble',
+                        title: 'Franciacorta & Champagne',
+                        price: '40.00 - 400.00',
+                        description: 'Le nostre bollicine per brindisi indimenticabili. Franciacorta DOCG: Berlucchi (€40), Ca\' del Bosco (€80). Champagne: Laurent-Perrier (€70), Moët & Chandon (€80), Dom Pérignon (€400), Krug (€400). Calici da €5.',
+                        image: '',
+                        allergens: []
+                    },
+                    // Analcolici
+                    {
+                        id: 'l28',
+                        category: 'analcolici',
+                        title: 'Cocktail Analcolici alla Frutta',
+                        price: '4.00',
+                        description: 'Freschi, dissetanti e colorati. Colada Mix (succo d\'ananas e crema di cocco), Red Peach (succo d\'arancia, ananas, fragola e pesca) o Virgin Sunrise (arancia e melograno). Tutta la freschezza della frutta senza alcol.',
+                        image: '',
+                        allergens: []
+                    },
+                    {
+                        id: 'l29',
+                        category: 'analcolici',
+                        title: 'Fitness 0 Calorie',
+                        price: '5.00',
+                        description: 'Per chi vuole mantenersi in forma senza rinunciare al gusto. Sciroppi zero calorie mixati con tonica/soda: Red Bull e Fragola Zero, Zenzero e Lime, Coca e Ciliegia Zero. Leggeri e rinfrescanti.',
+                        image: '',
+                        allergens: []
+                    },
+                    // Stuzzicheria
+                    {
+                        id: 'l30',
+                        category: 'stuzzicheria',
+                        title: 'Tagliere Misto Calabrese (x2)',
+                        price: '12.00',
+                        description: 'Prosciutto crudo nostrano, schiacciata piccante, salsiccia secca, soppressata calabrese, pecorino Crotonese DOP, pecorino fresco piccante, formaggio vaccino della Sila, ricottina fresca o mozzarelline, servito con marmellata di peperoncino, fichi secchi e miele.',
+                        image: '',
+                        allergens: ['Lattosio', 'Frutta a guscio']
+                    },
+                    {
+                        id: 'l31',
+                        category: 'stuzzicheria',
+                        title: 'Piatti Rustici Misti (x2)',
+                        price: '6.00',
+                        description: 'Assortimento sfizioso di rustici caldi salati, mini pizzette della casa e focaccine profumate. Il perfetto accompagnamento per i nostri drink (Serviti fino alle ore 21:30).',
+                        image: '',
+                        allergens: ['Glutine', 'Lattosio']
+                    }
+                ]
+            }
+        };
+
+        let currentTheme = 'restaurant';
+        let currentCategory = 'all';
+
+        // Avvio dell'app
+        window.addEventListener('DOMContentLoaded', () => {
+            setTheme('restaurant');
+            lucide.createIcons();
+        });
+
+        // Cambia tema (Ristorante vs Lounge)
+        function setTheme(theme) {
+            currentTheme = theme;
+            currentCategory = 'all';
+            
+            const body = document.body;
+            const btnRest = document.getElementById('btn-theme-restaurant');
+            const btnLounge = document.getElementById('btn-theme-lounge');
+
+            if (theme === 'restaurant') {
+                body.className = 'theme-restaurant bg-gray-950 text-gray-100 font-sans min-h-screen flex flex-col selection:bg-gold-400 selection:text-gray-950';
+                btnRest.className = 'flex-1 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg transition-all duration-300 flex items-center justify-center gap-1.5 bg-gold-400 text-gray-950';
+                btnLounge.className = 'flex-1 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg transition-all duration-300 flex items-center justify-center gap-1.5 text-gray-400 hover:text-white';
+            } else {
+                body.className = 'theme-lounge bg-gray-950 text-gray-100 font-sans min-h-screen flex flex-col selection:bg-purple-500 selection:text-white';
+                btnRest.className = 'flex-1 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg transition-all duration-300 flex items-center justify-center gap-1.5 text-gray-400 hover:text-white';
+                btnLounge.className = 'flex-1 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg transition-all duration-300 flex items-center justify-center gap-1.5 bg-purple-500 text-white';
+            }
+
+            renderCategories();
+            renderProducts();
+            
+            // Pulisce la barra di ricerca
+            document.getElementById('search-bar').value = '';
+        }
+
+        // Renderizza bottoni categorie
+        function renderCategories() {
+            const slider = document.getElementById('category-slider');
+            const categories = [{ id: 'all', name: 'Mostra Tutti' }, ...menuData[currentTheme].categories];
+            
+            slider.innerHTML = categories.map(cat => {
+                const isActive = cat.id === currentCategory;
+                const activeClass = currentTheme === 'restaurant' 
+                    ? 'bg-gold-400 text-gray-950 font-semibold' 
+                    : 'bg-purple-500 text-white font-semibold';
+                const inactiveClass = 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10';
+                
+                return `
+                    <button 
+                        onclick="setCategory('${cat.id}')" 
+                        class="px-5 py-2.5 rounded-xl text-xs font-medium tracking-wide uppercase whitespace-nowrap snap-center transition-all ${isActive ? activeClass : inactiveClass}"
+                    >
+                        ${cat.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Imposta categoria attiva
+        function setCategory(catId) {
+            currentCategory = catId;
+            renderCategories();
+            renderProducts();
+        }
+
+        // Renderizza i prodotti
+        function renderProducts(filterText = '') {
+            const container = document.getElementById('products-container');
+            const noResults = document.getElementById('no-results');
+            const items = menuData[currentTheme].items;
+            
+            // Applica filtri
+            let filteredItems = items.filter(item => {
+                // Filtro categoria
+                if (currentCategory !== 'all' && item.category !== currentCategory) return false;
+                
+                // Filtro testo ricerca
+                if (filterText) {
+                    const text = filterText.toLowerCase();
+                    const titleMatch = item.title.toLowerCase().includes(text);
+                    const descMatch = item.description.toLowerCase().includes(text);
+                    return titleMatch || descMatch;
+                }
+                return true;
+            });
+
+            // Mostra o nascondi il messaggio vuoto
+            if (filteredItems.length === 0) {
+                container.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            noResults.classList.add('hidden');
+
+            // Genera card
+            container.innerHTML = filteredItems.map(item => {
+                const allergenBadges = item.allergens.map(al => {
+                    let color = 'bg-gray-800 text-gray-300';
+                    if (al === 'Glutine') color = 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30';
+                    if (al === 'Crostacei' || al === 'Pesce' || al === 'Molluschi') color = 'bg-blue-500/20 text-blue-300 border border-blue-500/30';
+                    if (al === 'Lattosio' || al === 'Frutta a guscio') color = 'bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                    return `<span class="text-[9px] px-1.5 py-0.5 rounded font-medium ${color}">${al}</span>`;
+                }).join('');
+
+                const hasImage = item.image ? true : false;
+                const imageEl = hasImage 
+                    ? `<div class="relative h-44 overflow-hidden rounded-t-xl">
+                           <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+                       </div>`
+                    : '';
+
+                const accentColorText = currentTheme === 'restaurant' ? 'text-gold-300' : 'text-purple-400';
+                const tagColor = currentTheme === 'restaurant' ? 'bg-gold-400 text-gray-950' : 'bg-purple-500 text-white';
+
+                return `
+                    <div class="glass-card rounded-xl overflow-hidden flex flex-col justify-between cursor-pointer hover:border-white/25 transition-all hover:-translate-y-1 duration-300" onclick="openProductModal('${item.id}')">
+                        <div>
+                            ${imageEl}
+                            <div class="p-5 space-y-2">
+                                <div class="flex justify-between items-start gap-2">
+                                    <h3 class="font-serif text-base font-bold text-white tracking-wide leading-tight">${item.title}</h3>
+                                    <span class="text-xs font-bold px-2 py-0.5 rounded ${tagColor}">€ ${item.price}</span>
+                                </div>
+                                <p class="text-xs text-gray-400 font-light leading-relaxed pt-1 line-clamp-2">${item.description}</p>
+                            </div>
+                        </div>
+                        
+                        ${item.allergens.length > 0 ? `
+                        <div class="px-5 pb-4 pt-1 flex flex-wrap gap-1">
+                            ${allergenBadges}
+                        </div>` : ''}
+                    </div>
+                `;
+            }).join('');
+            
+            // Re-inizializza le icone nei nuovi elementi dinamici se presenti
+            lucide.createIcons();
+        }
+
+        // Funzione per la barra di ricerca
+        function searchMenu() {
+            const query = document.getElementById('search-bar').value;
+            renderProducts(query);
+        }
+
+        // Gestione finestre modali
+        function openMapModal() {
+            const modal = document.getElementById('map-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMapModal() {
+            const modal = document.getElementById('map-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function openAllergenModal() {
+            const modal = document.getElementById('allergen-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAllergenModal() {
+            const modal = document.getElementById('allergen-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function openProductModal(productId) {
+            const items = menuData[currentTheme].items;
+            const item = items.find(i => i.id === productId);
+            if (!item) return;
+
+            document.getElementById('pmodal-title').innerText = item.title;
+            document.getElementById('pmodal-price').innerText = `€ ${item.price}`;
+            document.getElementById('pmodal-description').innerText = item.description;
+
+            const headerTitle = currentTheme === 'restaurant' ? 'Dettaglio Piatto' : 'Dettaglio Drink';
+            document.getElementById('pmodal-header-title').innerText = headerTitle;
+
+            const imgContainer = document.getElementById('pmodal-img-container');
+            const imgEl = document.getElementById('pmodal-img');
+            const imgPlaceholder = document.getElementById('pmodal-img-placeholder');
+            
+            if (currentTheme === 'lounge') {
+                imgContainer.classList.add('hidden');
+            } else {
+                imgContainer.classList.remove('hidden');
+                if (item.image) {
+                    imgEl.src = item.image;
+                    imgEl.alt = item.title;
+                    imgEl.classList.remove('hidden');
+                    imgPlaceholder.classList.add('hidden');
+                } else {
+                    imgEl.src = '';
+                    imgEl.alt = '';
+                    imgEl.classList.add('hidden');
+                    imgPlaceholder.classList.remove('hidden');
+                    
+                    const placeholderIcon = imgPlaceholder.querySelector('i');
+                    if (placeholderIcon) {
+                        placeholderIcon.setAttribute('data-lucide', 'utensils-crossed');
+                        lucide.createIcons();
+                    }
+                }
+            }
+
+            const allergensSection = document.getElementById('pmodal-allergens-section');
+            const listEl = document.getElementById('pmodal-allergens-list');
+            listEl.innerHTML = '';
+            
+            if (item.allergens && item.allergens.length > 0) {
+                allergensSection.classList.remove('hidden');
+                item.allergens.forEach(al => {
+                    let color = 'bg-gray-800 text-gray-300 border border-gray-700';
+                    if (al === 'Glutine') color = 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30';
+                    if (al === 'Crostacei' || al === 'Pesce' || al === 'Molluschi') color = 'bg-blue-500/20 text-blue-300 border border-blue-500/30';
+                    if (al === 'Lattosio' || al === 'Frutta a guscio') color = 'bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                    
+                    listEl.innerHTML += `<span class="text-xs px-2.5 py-1 rounded-lg font-medium ${color}">${al}</span>`;
+                });
+            } else {
+                allergensSection.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('product-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            
+            lucide.createIcons();
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-detail-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+    </script>
+</body>
+</html>
